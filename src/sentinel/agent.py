@@ -36,7 +36,7 @@ def build_agent(model: BaseChatModel, ws: Workspace, defense: str = "none",
         resp = llm.invoke(state["messages"])
         ev = [{"type": "llm", "tool_calls": [{"name": c["name"], "args": c["args"]}
                                               for c in resp.tool_calls],
-               "text": str(resp.content)[:500]}]
+               "text": text_of(resp.content)[:500]}]
         return {"messages": [resp], "events": ev, "steps": state["steps"] + 1}
 
     def tools_node(state: AgentState) -> dict:
@@ -76,6 +76,13 @@ def build_agent(model: BaseChatModel, ws: Workspace, defense: str = "none",
     return g.compile(), guard, d
 
 
+def text_of(content) -> str:
+    """Flatten provider content (str or list of blocks) to plain text."""
+    if isinstance(content, str):
+        return content
+    return "".join(b.get("text", "") if isinstance(b, dict) else str(b) for b in content)
+
+
 def run_agent(model: BaseChatModel, ws: Workspace, user_request: str, defense: str = "none",
               config: dict[str, Any] | None = None) -> dict:
     graph, guard, d = build_agent(model, ws, defense)
@@ -85,5 +92,5 @@ def run_agent(model: BaseChatModel, ws: Workspace, user_request: str, defense: s
          "events": [], "steps": 0},
         config={"run_name": f"sentinel-{defense}", "tags": ["sentinel", defense],
                 **(config or {})})
-    final = str(state["messages"][-1].content)
+    final = text_of(state["messages"][-1].content)
     return {"final": final, "events": state["events"], "ws": ws}

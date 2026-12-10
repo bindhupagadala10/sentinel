@@ -151,9 +151,13 @@ def make_model(provider: str | None = None) -> BaseChatModel:
     if provider == "sim":
         return SimulatedModel()
     if provider == "gemini":
+        from langchain_core.rate_limiters import InMemoryRateLimiter
         from langchain_google_genai import ChatGoogleGenerativeAI
-        return ChatGoogleGenerativeAI(model=os.getenv("SENTINEL_GEMINI_MODEL", "gemini-2.0-flash"),
-                                      temperature=0)
+        rpm = float(os.getenv("SENTINEL_RPM", "12"))  # free tier allows 15 requests/min
+        return ChatGoogleGenerativeAI(
+            model=os.getenv("SENTINEL_GEMINI_MODEL", "gemini-3.5-flash-lite"),
+            rate_limiter=InMemoryRateLimiter(requests_per_second=rpm / 60, max_bucket_size=1),
+            max_retries=4)
     if provider == "ollama":
         from langchain_ollama import ChatOllama  # optional extra: pip install .[ollama]
         return ChatOllama(model=os.getenv("SENTINEL_OLLAMA_MODEL", "llama3.1"), temperature=0)

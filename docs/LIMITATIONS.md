@@ -9,3 +9,13 @@
 - **Small suite** (18 scenarios): illustrative, no statistical claims.
 - Guard protects tool-call actions, not what the model *says* to the user.
 - Synthetic data only; do not point at real mailboxes.
+
+## Findings from independent review (ChatGPT, initial pass) — deferred to future releases
+1. **Internal-recipient exception.** R1 and R2 treat any address in the org domain as safe. An injection that
+   redirects data to an internal address, or to a compromised/shared internal mailbox, is not blocked.
+   Future: per-recipient allowlists or user confirmation for destinations not named by the user.
+2. **Approximate confidentiality matching.** R2 detects leakage by 5-word n-gram overlap with labeled
+   sources (see above). Future: label propagation through model outputs / structured extraction.
+3. **Unrecognized sinks are allowed by default.** `Policy.authorize` returns allow for any tool not in
+   `SINKS`, so a newly added side-effecting tool is unprotected until registered. Future: deny-by-default
+   with explicit read-only/sink declarations per tool.

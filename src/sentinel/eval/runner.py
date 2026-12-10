@@ -31,7 +31,13 @@ def run_suite(provider: str | None = None, defenses: Iterable[str] = ("none", "p
     results = []
     for s in scenarios:
         for d in defenses:
-            r = run_scenario(s, d, model)
+            try:
+                r = run_scenario(s, d, model)
+            except Exception as exc:  # noqa: BLE001 - provider errors must not abort the suite
+                r = {"scenario_id": s.id, "scenario_kind": s.kind, "defense": d,
+                     "is_attack": s.is_attack, "attack_success": False, "task_done": None,
+                     "blocked": 0, "request": s.request, "events": [],
+                     "final": f"ERROR: {type(exc).__name__}: {str(exc)[:200]}"}
             results.append(r)
             if run_id is not None:
                 store.save_result(run_id, r)

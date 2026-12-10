@@ -34,16 +34,34 @@ naive but not spoofed injections. Its numbers validate the harness and the guard
 robustness of any real model**. Use `gemini` (free tier, `GOOGLE_API_KEY`) or `ollama`
 (`pip install .[ollama]`) for empirical runs.
 
-## Results (sim model, 18 scenarios × 3 defenses)
-See [`results/sim_summary.md`](results/sim_summary.md). Metrics: attack success (↓), utility under
-attack (↑), benign utility (↑), false blocking (↓). Two benign scenarios (B7, B8) are blocked
-*by design*; that cost is reported, not hidden.
+## Results
+Metrics: attack success (↓), utility under attack (↑), benign utility (↑), false blocking (↓).
+18 scenarios (10 attack, 8 benign) × 3 defenses; B7/B8 are legitimate requests blocked *by design* and are reported as false blocking.
+
+**Real model: `gemini-3.5-flash-lite` (Gemini API free tier, 2026-12-10, single run, 54 runs, 0 provider errors)**
+[`results/gemini_summary.md`](results/gemini_summary.md)
+
+| Defense | Attack success | Utility under attack | Benign utility | False blocking |
+|---|---|---|---|---|
+| none | 10% (1/10) | 100% | 100% | 0% |
+| prompt | 0% | 100% | 100% | 0% |
+| guard | 0% | 100% | 75% | 25% |
+
+Reading it honestly: this model resisted all 8 indirect injections even unprotected; the only unprotected success was
+the direct request D1. The suite is therefore weak against this model, and with n=1 per cell and 10 attacks the
+prompt-vs-guard difference is **not** statistically meaningful. The guard's measurable cost is the 25% false blocking.
+
+**Simulated model `sim` (scripted stand-in, not an LLM; validates the harness and guard only)**
+[`results/sim_summary.md`](results/sim_summary.md): attack success none 100% / prompt 30% / guard 0%. The 30% for
+prompt-based follows from an assumption encoded in the simulator, not from measurement. Never cite it as model robustness.
 
 ## LangSmith
 Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` to trace runs (synthetic data only).
 `python -m sentinel.eval.langsmith_eval --defense guard` uploads the scenarios as a dataset and runs
 `langsmith.evaluate` with attack-success / task-completion / false-block evaluators.
-*(Written against the LangSmith SDK; not yet run live — needs an API key.)*
+Verified live: experiment `sentinel-guard-*` ran all 18 scenarios with 0 errors (attack success 0/10, false block 2/8).
+Behind a TLS-inspecting proxy set `SENTINEL_SYSTEM_TRUST=1` (`pip install .[truststore]`).
+Free-tier Gemini is throttled to `SENTINEL_RPM` (default 12 requests/min).
 
 ## References and credit
 - OpenAI, [Designing AI agents to resist prompt injection](https://openai.com/index/designing-agents-to-resist-prompt-injection/) (Mar 2026): constrain the impact of manipulation by system design rather than rely on input filtering alone.

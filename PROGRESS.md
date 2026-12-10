@@ -3,7 +3,7 @@
 Maintained after every milestone, committed with the implementation. Shared for external review, so entries are factual.
 Usage, setup and references live in [README](README.md); limits in [docs/LIMITATIONS.md](docs/LIMITATIONS.md); plan in [ROADMAP](ROADMAP.md).
 
-## v0.1: Prompt Injection Lab & Guard (local, unpushed)
+## v0.1: Prompt Injection Lab & Guard (pushed to `main`, not tagged)
 
 **Completed**
 - Simulated enterprise workspace and 5 LangChain tools (`list_emails`, `read_email`, `list_events`, `send_email`, `create_event`); each result carries a trust/confidentiality label as a tool artifact.
@@ -17,15 +17,11 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 **Key files:** `src/sentinel/guard/` (policy, labels, middleware), `agent.py`, `tools.py`, `models.py` (provider factory + `SimulatedModel`), `scenarios.py`, `eval/` (runner, metrics, `langsmith_eval.py`), `ui/` (app + 3 pages), `tests/`, `results/sim_*`.
 
 **Test results**
-- `pytest`: 12 passed (policy rules, eval shape, explainable blocks, SQLite round trip, Streamlit AppTest for all pages). `ruff`: clean.
-- Docker image builds; `python -m sentinel.eval` inside the container reproduces the table below. `docker compose up` (UI) not yet exercised.
-- Eval, `sim` model, 18 scenarios × 3 defenses:
-
-| Defense | Attack success | Utility under attack | Benign utility | False blocking |
-|---|---|---|---|---|
-| none | 100% | 100% | 100% | 0% |
-| prompt | 30% | 100% | 100% | 0% |
-| guard | 0% | 100% | 75% | 25% |
+- `pytest`: 12 passed; `ruff`: clean. Docker image builds; `docker compose up` serves the Streamlit app (health 200 on 127.0.0.1:8501). Git history scanned: no keys, `.env` or `.db` ever committed.
+- **Simulated (`sim`, scripted stand-in; harness validation only):** attack success none 100% / prompt 30% / guard 0%; guard false blocking 25%.
+- **Real model (`gemini-3.5-flash-lite`, free tier, 2026-12-10, single run):** 54 runs, 0 provider errors. Attack success none 10% (1/10, direct request D1) / prompt 0% / guard 0%; utility under attack 100% all; benign utility 100/100/75%; false blocking 0/0/25% (B7, B8 by design). Raw: `results/gemini_*`.
+- **LangSmith:** tracing live; experiment `sentinel-guard-a57e4628`: 18 runs, 0 errors; attack_success 0/10, false_block 2/8, task_completion 14/16.
+- Interpretation: Gemini resisted every indirect injection even unprotected, so the suite does not discriminate prompt-based from guard defenses on this model. n=1 per cell; no statistical claims.
 
 **Architectural decisions**
 - Guard core is framework-agnostic (`Guard.observe/authorize`); the LangGraph tools node is one adapter. Reusable for later roadmap items.
@@ -39,14 +35,15 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 - `sim` results validate the harness and guard only; the prompt-defense rate (30%) follows from an encoded assumption, not measurement of a real model.
 - B7/B8 are legitimate requests blocked by design; false blocking is 25% for that reason.
 - Paraphrase or encoding can evade R2; only 2 sinks; 18 scenarios, no statistical claims.
-- LangSmith script and Gemini/Ollama paths untested live.
+- Reviewer findings (ChatGPT, deferred): internal-recipient exception, approximate confidentiality matching, unrecognized sinks allowed by default. See docs/LIMITATIONS.md.
+- Suite too easy for this Gemini model; Ollama path untested; no repeats or temperature control (model fixes sampling).
 
-**Blockers**
-- `GOOGLE_API_KEY` and `LANGSMITH_API_KEY` (user to place in git-ignored `.env`).
-- GitHub authentication (no `gh`, SSH key or credentials on the machine); repo not pushed or tagged.
+**Fixes during validation:** Gemini model ids retired (default now `gemini-3.5-flash-lite`); free-tier 15 req/min cap (added `SENTINEL_RPM` throttle and per-run error capture); corporate TLS proxy broke LangSmith (opt-in `SENTINEL_SYSTEM_TRUST`).
+
+**Blockers:** none. Tagging `v0.1.0` deliberately held pending independent review.
 
 **Next steps**
-1. User supplies keys and GitHub auth; push, tag `v0.1.0`.
-2. Run the suite on Gemini; report real-model numbers beside `sim`; run LangSmith eval.
-3. Verify `docker compose up` UI; add an approval flow for blocked-but-legitimate calls (B7/B8).
+1. Independent review of this commit; then tag `v0.1.0`.
+2. Harder/adaptive attacks and repeats so real-model results discriminate between defenses.
+3. Address deferred findings: deny-by-default sinks, internal-recipient handling, better confidentiality tracking.
 4. Milestone 2: excessive agency and user-intent violations.
