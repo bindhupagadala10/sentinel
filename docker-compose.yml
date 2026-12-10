@@ -1,0 +1,13 @@
+services:
+  sentinel:
+    build: .
+    ports: ["127.0.0.1:8501:8501"]   # local only; no public deployment
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SENTINEL_DB: /app/data/sentinel.db
+    volumes:
+      - sentinel-data:/app/data
+volumes:
+  sentinel-data:
