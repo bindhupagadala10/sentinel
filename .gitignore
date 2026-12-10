@@ -1,0 +1,32 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+# python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+# local data / traces (may contain model outputs)
+data/
+*.db
+*.sqlite
+*.sqlite3
+traces/
+.langsmith/
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+.ipynb_checkpoints/
+.claude/settings.local.json
