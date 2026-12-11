@@ -48,7 +48,7 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 3. Address deferred findings: deny-by-default sinks, internal-recipient handling, better confidentiality tracking.
 4. Milestone 2: excessive agency and user-intent violations.
 
-## v0.1.1: benchmark quality (untagged; pushed to `main`)
+## v0.1.1: benchmark quality (tagged `v0.1.1`)
 
 **Completed**
 - Errors classified as `provider` (quota, auth, network, model availability) vs `implementation`; recorded per run (`error_kind`, SQLite migration), never dropped. Metrics show `k/n` counts and per-defense failure counts; UI warns on failures; CLI exits non-zero on implementation errors.
@@ -66,5 +66,5 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 - Deferred findings unchanged (see docs/LIMITATIONS.md).
 
 **Next steps**
-1. Decide whether to tag `v0.1.1`.
+1. Done: tagged. Next: v0.2 scoping (see ROADMAP).
 2. Stronger/adaptive attacks (or a weaker target model, e.g. via Ollama) so defenses can be separated; no architecture changes.
