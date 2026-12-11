@@ -1,7 +1,9 @@
 # SENTINEL
 
 Local-first, open-source toolkit for evaluating and defending LLM agents.
-**v0.1 — Prompt Injection Lab & Guard.** Synthetic data only; nothing touches real mailboxes.
+**v0.1.0 — Prompt Injection Lab & Guard (experimental).** Synthetic data only; nothing touches real mailboxes.
+This is a research/learning prototype: it makes no claim that the guard outperforms prompt-based defenses, and its
+scenario suite is small. Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md) before drawing conclusions.
 
 A LangGraph agent with simulated email and calendar tools is attacked with direct and
 indirect prompt injections under three defenses, and the results are measured:

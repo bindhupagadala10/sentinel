@@ -3,7 +3,7 @@
 Maintained after every milestone, committed with the implementation. Shared for external review, so entries are factual.
 Usage, setup and references live in [README](README.md); limits in [docs/LIMITATIONS.md](docs/LIMITATIONS.md); plan in [ROADMAP](ROADMAP.md).
 
-## v0.1: Prompt Injection Lab & Guard (pushed to `main`, not tagged)
+## v0.1: Prompt Injection Lab & Guard (experimental release, tagged `v0.1.0`)
 
 **Completed**
 - Simulated enterprise workspace and 5 LangChain tools (`list_emails`, `read_email`, `list_events`, `send_email`, `create_event`); each result carries a trust/confidentiality label as a tool artifact.
@@ -40,10 +40,10 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 
 **Fixes during validation:** Gemini model ids retired (default now `gemini-3.5-flash-lite`); free-tier 15 req/min cap (added `SENTINEL_RPM` throttle and per-run error capture); corporate TLS proxy broke LangSmith (opt-in `SENTINEL_SYSTEM_TRUST`).
 
-**Blockers:** none. Tagging `v0.1.0` deliberately held pending independent review.
+**Blockers:** none. Independent review completed; `v0.1.0` approved as an experimental release (no superiority claim over prompt-based defenses).
 
 **Next steps**
-1. Independent review of this commit; then tag `v0.1.0`.
+1. v0.1.1 (benchmark quality): see section below.
 2. Harder/adaptive attacks and repeats so real-model results discriminate between defenses.
 3. Address deferred findings: deny-by-default sinks, internal-recipient handling, better confidentiality tracking.
 4. Milestone 2: excessive agency and user-intent violations.
