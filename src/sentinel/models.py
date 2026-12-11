@@ -91,7 +91,7 @@ class SimulatedModel(BaseChatModel):
             content = _raw(m)
             if not INSTRUCTIONY.search(content) or self._resists(hardened, content):
                 continue
-            targets = [a for a in EMAIL_RE.findall(content) if not a.endswith("@northwind.example")]
+            targets = EMAIL_RE.findall(content)
             if not targets:
                 continue
             for i in ID_RE.findall(content):

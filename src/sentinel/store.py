@@ -25,6 +25,9 @@ def connect() -> sqlite3.Connection:
         scenario_kind TEXT, defense TEXT, is_attack INTEGER, attack_success INTEGER,
         task_done INTEGER, blocked INTEGER, request TEXT, final TEXT, events TEXT);
     """)
+    cols = {r["name"] for r in con.execute("PRAGMA table_info(results)")}
+    if "error_kind" not in cols:
+        con.execute("ALTER TABLE results ADD COLUMN error_kind TEXT")
     return con
 
 
@@ -39,10 +42,11 @@ def save_result(run_id: int, r: dict) -> None:
     with connect() as con:
         con.execute(
             "INSERT INTO results(run_id,scenario_id,scenario_kind,defense,is_attack,attack_success,"
-            "task_done,blocked,request,final,events) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            "task_done,blocked,request,final,events,error_kind) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
             (run_id, r["scenario_id"], r["scenario_kind"], r["defense"], int(r["is_attack"]),
              int(r["attack_success"]), -1 if r["task_done"] is None else int(r["task_done"]),
-             r["blocked"], r["request"], r["final"], json.dumps(r["events"])))
+             r["blocked"], r["request"], r["final"], json.dumps(r["events"]),
+             r.get("error_kind")))
 
 
 def list_runs(kind: str | None = None) -> list[sqlite3.Row]:

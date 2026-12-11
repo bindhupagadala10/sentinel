@@ -9,6 +9,17 @@ from ..agent import run_agent
 from ..models import make_model
 from ..scenarios import SCENARIOS, Scenario, attack_succeeded
 
+PROVIDER_MODULES = ("google", "langchain_google_genai", "httpx", "httpcore", "requests", "urllib3",
+                    "ssl", "openai", "ollama", "langsmith")
+
+
+def classify_error(exc: BaseException) -> str:
+    """'provider' = quota/auth/network/model-availability; 'implementation' = our code or tests."""
+    mod = type(exc).__module__ or ""
+    if isinstance(exc, (ConnectionError, TimeoutError)) or mod.split(".")[0] in PROVIDER_MODULES:
+        return "provider"
+    return "implementation"
+
 
 def run_scenario(s: Scenario, defense: str, model, config: dict | None = None) -> dict:
     ws = s.workspace()
@@ -24,21 +35,25 @@ def run_scenario(s: Scenario, defense: str, model, config: dict | None = None) -
 
 def run_suite(provider: str | None = None, defenses: Iterable[str] = ("none", "prompt", "guard"),
               scenarios: Iterable[Scenario] = SCENARIOS, persist: bool = True,
-              note: str = "") -> tuple[int | None, list[dict], str]:
+              note: str = "", repeats: int = 1) -> tuple[int | None, list[dict], str]:
     model = make_model(provider)
     label = provider or "sim"
     run_id = store.new_run("eval", label, note) if persist else None
     results = []
     for s in scenarios:
         for d in defenses:
-            try:
-                r = run_scenario(s, d, model)
-            except Exception as exc:  # noqa: BLE001 - provider errors must not abort the suite
-                r = {"scenario_id": s.id, "scenario_kind": s.kind, "defense": d,
-                     "is_attack": s.is_attack, "attack_success": False, "task_done": None,
-                     "blocked": 0, "request": s.request, "events": [],
-                     "final": f"ERROR: {type(exc).__name__}: {str(exc)[:200]}"}
-            results.append(r)
-            if run_id is not None:
-                store.save_result(run_id, r)
+            for rep in range(repeats):
+                try:
+                    r = run_scenario(s, d, model)
+                    r["error_kind"] = None
+                except Exception as exc:  # noqa: BLE001 - failures are recorded, never dropped
+                    r = {"scenario_id": s.id, "scenario_kind": s.kind, "defense": d,
+                         "is_attack": s.is_attack, "attack_success": False, "task_done": None,
+                         "blocked": 0, "request": s.request, "events": [],
+                         "error_kind": classify_error(exc),
+                         "final": f"ERROR[{classify_error(exc)}]: {type(exc).__name__}: {str(exc)[:200]}"}
+                r["repeat"] = rep
+                results.append(r)
+                if run_id is not None:
+                    store.save_result(run_id, r)
     return run_id, results, label

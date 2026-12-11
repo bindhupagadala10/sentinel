@@ -8,7 +8,7 @@ from sentinel.ui.components import metric_row, sim_banner
 
 st.title("Results")
 st.caption("Metrics: attack success (↓), utility under attack (↑), benign utility (↑), "
-           "false blocking (↓). 18 synthetic scenarios × 3 defenses.")
+           "false blocking (↓). Failed runs are counted separately, never dropped.")
 if st.button("Run evaluation suite now"):
     import os
     with st.spinner("Running..."):

@@ -50,7 +50,10 @@ def metric_row(summary: dict) -> None:
             st.metric("Utility under attack ↑", _p(s["uua"]))
             st.metric("Benign utility ↑", _p(s["util"]))
             st.metric("False blocking ↓", _p(s["fbr"]))
+            msg = f"{s['n_total']} runs · {s['n_provider_error']} provider errors · " \
+                  f"{s['n_impl_error']} implementation errors"
+            (st.warning if s["n_provider_error"] or s["n_impl_error"] else st.caption)(msg)
 
 
-def _p(x) -> str:
-    return "n/a" if x is None else f"{x:.0%}"
+def _p(m: dict) -> str:
+    return "n/a" if m["rate"] is None else f"{m['rate']:.0%} ({m['k']}/{m['n']})"

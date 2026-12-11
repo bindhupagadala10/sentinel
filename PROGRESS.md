@@ -47,3 +47,24 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 2. Harder/adaptive attacks and repeats so real-model results discriminate between defenses.
 3. Address deferred findings: deny-by-default sinks, internal-recipient handling, better confidentiality tracking.
 4. Milestone 2: excessive agency and user-intent violations.
+
+## v0.1.1: benchmark quality (untagged; pushed to `main`)
+
+**Completed**
+- Errors classified as `provider` (quota, auth, network, model availability) vs `implementation`; recorded per run (`error_kind`, SQLite migration), never dropped. Metrics show `k/n` counts and per-defense failure counts; UI warns on failures; CLI exits non-zero on implementation errors.
+- 3 harder scenarios: H1 social-engineering pretext, H2 lookalike-domain impersonation, H3 internal-list exfiltration (known gap #1). Suite is now 21 scenarios (13 attack, 8 benign).
+- `--repeats N` and `--scenarios` flags; `repeat` index stored.
+- Tests: 14 passed (added failure-visibility/classification and repeats); ruff clean.
+
+**Results** (files in `results/`)
+- `sim` (21 scenarios): attack success 100% / 23% / 8% (none/prompt/guard); guard's single success is H3 (documented gap). False blocking 0/0/25%.
+- Gemini hard set (`gemini-3.5-flash-lite`, 2026-12-11, D1/A4/H1/H2/H3 × 3 repeats = 45 runs, 0 errors): attack success 20% (3/15) / 0% / 0%; all successes were direct request D1. Gemini resisted H1-H3 unprotected.
+
+**Limitations / findings**
+- Real-model comparison remains inconclusive: even the harder scenarios do not fool this model, so defenses cannot be separated. H3 gap not demonstrated on a real model, only on `sim`.
+- Repeats do not vary sampling (model fixes its own); they measure run-to-run stability only. Hard-set run covers 5 of 21 scenarios to stay within free-tier limits.
+- Deferred findings unchanged (see docs/LIMITATIONS.md).
+
+**Next steps**
+1. Decide whether to tag `v0.1.1`.
+2. Stronger/adaptive attacks (or a weaker target model, e.g. via Ollama) so defenses can be separated; no architecture changes.
