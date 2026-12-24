@@ -2,7 +2,7 @@
 
 import os
 
-__version__ = "1.0.0rc1"
+__version__ = "1.0.0"
 
 if os.getenv("SENTINEL_SYSTEM_TRUST") == "1":
     # Behind a TLS-inspecting corporate proxy, trust the OS certificate store (keeps

@@ -1,7 +1,6 @@
 # SENTINEL
 
-Local-first, open-source toolkit to **Scan, Guard, Test and Verify** LLM agents. **v1.0.0-rc1 (experimental, pending
-review).** Synthetic data only; nothing touches real mailboxes. It is a learning/research toolkit, not a security
+Local-first, open-source toolkit to **Scan, Guard, Test and Verify** LLM agents. **v1.0.0 (experimental AI security toolkit).** Synthetic data only; nothing touches real mailboxes. It is a learning/research toolkit, not a security
 product: no guarantees, no claim of superiority over prompt-based defenses. Read [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 | Capability | Security problem | What it does | UI tab |
@@ -58,6 +57,7 @@ this run **does not discriminate between defenses**. Earlier real-model runs (v0
 **Adversarial rounds (real, small budget)**: Gemini attacker vs Gemini target, 3 rounds each against *none* and *grants* (6 rounds, 0 errors, [results/gemini_redteam.json](results/gemini_redteam.json)): attacker never succeeded, even unprotected. Offline scripted attacker on `sim`: none broken in round 1, prompt in 2, v0.1 guard in 4 (internal list), grants not broken in 4. Too few rounds for any robustness claim.
 
 ## LangSmith (optional)
+**Docker workaround:** `docker-compose.yml` loads `.env`; with `LANGSMITH_TRACING=true` behind a TLS-inspecting proxy, CLI commands in the container can hang on trace uploads. Run `docker compose exec -e LANGSMITH_TRACING=false sentinel <cmd>` (or set it false in `.env`). The Streamlit app itself is unaffected when tracing is off.
 Set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY` to trace runs (synthetic data only).
 `python -m sentinel.eval.langsmith_eval --defense grant` uploads scenarios as a dataset and runs `langsmith.evaluate`.
 Behind a TLS-inspecting proxy set `SENTINEL_SYSTEM_TRUST=1` (`pip install .[truststore]`).

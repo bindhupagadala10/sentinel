@@ -69,7 +69,7 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 1. Done: tagged. Next: v0.2 scoping (see ROADMAP).
 2. Stronger/adaptive attacks (or a weaker target model, e.g. via Ollama) so defenses can be separated; no architecture changes.
 
-## v1.0.0-rc1: Scan / Guard / Test / Verify (untagged, awaiting independent review)
+## v1.0.0: Scan / Guard / Test / Verify (released as experimental)
 
 **Completed (all manually testable in the Streamlit app, offline `sim` needs no keys)**
 - Guard (problems 1-3): `authz/` grants derived from user text only (frozen), allow/deny/escalate engine, org policy O1/O2 that grants and approvals cannot override, deny-by-default for unknown tools (A0), id provenance (G6), call-count caps (G4). Escalations pause the LangGraph run via `interrupt` with a checkpointer; resume must echo the exact action hash; approvals are single-use. New `delete_event` tool, `grant` defense, scenarios B9, E1-E6 (28 total), approval-burden metric.
@@ -91,3 +91,8 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 **Known limitations / blockers**: see docs/LIMITATIONS.md (regex grants, simulated user, sim-only over-eager scenarios, static MCP heuristics, tamper-evident only, tiny real-model n). Docker Desktop had to be started manually; image build is slow behind the corporate proxy.
 
 **Next steps**: independent review, then tag v1.0.0 if accepted.
+
+### v1.0.0 acceptance
+- Added `tests/test_acceptance.py` (6 tests): Guard approve/deny/custom request/attack stopped vs unprotected, Test both tabs, Verify chain + tamper demo + regression + replay divergence, Scan discovery and pasted JSON. All offline (`sim`).
+- Docker Compose: build, `/_stcore/health` 200, regression and MCP scan run in container. Workaround for LangSmith tracing hanging CLI commands in the container documented in README.
+- No release-blocking bugs found; no feature changes. Real-model results unchanged from rc1 (inconclusive).

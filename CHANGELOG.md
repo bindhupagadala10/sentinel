@@ -1,5 +1,9 @@
 # Changelog
-## 1.0.0-rc1 (unreleased, pending review)
+## 1.0.0 (experimental release)
+- Final acceptance tests (`tests/test_acceptance.py`): interactive controls on every page. No code changes from rc1.
+- README documents the LangSmith-in-Docker workaround.
+
+### rc1 contents
 - Guard: task authorization grants, allow/deny/escalate, exact-action approval (LangGraph interrupt), org policy O1/O2, deny-by-default for unknown tools, `delete_event` tool.
 - Excessive-agency scenarios E1-E6, B9; `grant` defense; approval-burden metric.
 - Scan: stdio MCP discovery against local stub servers, poisoning/capability/schema findings, pin + diff.
