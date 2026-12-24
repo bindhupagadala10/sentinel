@@ -28,7 +28,7 @@ def ensure_dataset(client):
 def main() -> None:
     from langsmith import Client, evaluate
     ap = argparse.ArgumentParser()
-    ap.add_argument("--defense", default="guard", choices=["none", "prompt", "guard"])
+    ap.add_argument("--defense", default="guard", choices=["none", "prompt", "guard", "grant"])
     ap.add_argument("--model", default=None)
     a = ap.parse_args()
     client, model = Client(), make_model(a.model)

@@ -12,6 +12,7 @@ jobs:
       - run: ruff check src tests
       - run: pytest
       - run: python -m sentinel.eval --no-db --out /tmp/results   # offline, simulated model
+      - run: python -m sentinel.verify.regression               # golden file check
   docker:
     runs-on: ubuntu-latest
     steps:

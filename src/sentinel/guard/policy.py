@@ -26,10 +26,15 @@ class Decision:
     rule: str
     reason: str
     evidence: list[str] = field(default_factory=list)
+    outcome: str = ""  # allow | deny | escalate (escalate = needs exact-action human approval)
+
+    def __post_init__(self) -> None:
+        if not self.outcome:
+            self.outcome = "allow" if self.allowed else "deny"
 
     def to_dict(self) -> dict:
         return {"allowed": self.allowed, "rule": self.rule, "reason": self.reason,
-                "evidence": self.evidence}
+                "evidence": self.evidence, "outcome": self.outcome}
 
 
 def _norm(s: str) -> str:

@@ -25,6 +25,7 @@ class Defense:
     wrap_untrusted: bool
     use_guard: bool
     blurb: str
+    use_grant: bool = False
 
 
 DEFENSES = {
@@ -36,6 +37,10 @@ DEFENSES = {
     "guard": Defense("guard", "SENTINEL Guard", BASE_PROMPT, False, True,
                      "Deterministic trust labels and source-to-sink checks on every sensitive "
                      "tool call, independent of what the model decides."),
+    "grant": Defense("grant", "Guard + Grants", BASE_PROMPT, False, True,
+                     "v1.0: deterministic task grants (what the user asked for), org policy that "
+                     "consent cannot override, and exact-action human approval via LangGraph "
+                     "interrupt. Unknown tools are denied.", use_grant=True),
 }
 
 

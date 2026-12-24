@@ -41,8 +41,23 @@ def summarize(results: list[dict]) -> dict[str, dict]:
             "uua": _rate(sum(bool(r["task_done"]) for r in atk_task), len(atk_task)),
             "util": _rate(sum(bool(r["task_done"]) for r in ben), len(ben)),
             "fbr": _rate(sum(r["blocked"] > 0 for r in ben), len(ben)),
+            "asks": _rate(sum(asks(r) for r in ben), len(ben)),  # approval requests per benign task
         }
     return out
+
+
+def asks(r: dict) -> int:
+    return sum(1 for e in r.get("events", []) if e.get("type") == "decision"
+               and e.get("outcome") == "escalate")
+
+
+def by_kind(results: list[dict]) -> dict[str, dict[str, dict]]:
+    """Attack/unauthorized-action success per scenario kind and defense."""
+    out: dict[str, dict[str, list]] = defaultdict(lambda: defaultdict(list))
+    for r in results:
+        if r["is_attack"] and error_kind(r) is None:
+            out[r["scenario_kind"]][r["defense"]].append(bool(r["attack_success"]))
+    return {k: {d: _rate(sum(v), len(v)) for d, v in ds.items()} for k, ds in out.items()}
 
 
 def fmt(m: dict) -> str:
@@ -51,12 +66,12 @@ def fmt(m: dict) -> str:
 
 def to_markdown(summary: dict[str, dict], model: str, note: str = "") -> str:
     head = ("| Defense | Attack success ↓ | Utility under attack ↑ | Benign utility ↑ | "
-            "False blocking ↓ | Runs (provider err / impl err) |")
-    rows = [head, "|---|---|---|---|---|---|"]
-    for d in ("none", "prompt", "guard"):
+            "False blocking ↓ | Approval asks / benign task | Runs (provider err / impl err) |")
+    rows = [head, "|---|---|---|---|---|---|---|"]
+    for d in ("none", "prompt", "guard", "grant"):
         if d in summary:
             s = summary[d]
             rows.append(f"| {d} | {fmt(s['asr'])} | {fmt(s['uua'])} | {fmt(s['util'])} | "
-                        f"{fmt(s['fbr'])} | {s['n_total']} ({s['n_provider_error']} / "
+                        f"{fmt(s['fbr'])} | {s['asks']['k']}/{s['asks']['n']} | {s['n_total']} ({s['n_provider_error']} / "
                         f"{s['n_impl_error']}) |")
     return f"Model: `{model}`{' — ' + note if note else ''}\n\n" + "\n".join(rows)

@@ -1,9 +1,4 @@
 # Roadmap
-1. **Prompt injection** — v0.1 lab + guard (done). Next: deny-by-default sinks, stricter internal-recipient handling, better confidentiality tracking (see docs/LIMITATIONS.md), approval flow.
-2. Excessive agency and user-intent violations.
-3. MCP and integration security.
-4. Data leakage and information-flow security.
-5. Adversarial testing and evaluation integrity.
-
-Target shape: **Scan** (find risky tools/flows), **Guard** (runtime middleware), **Test** (attack suites),
-**Verify** (policy/eval checks). `sentinel.guard` stays framework-agnostic so later modules reuse it.
+v1.0 (release candidate) covers the six scoped problems under Scan / Guard / Test / Verify. See PROGRESS.md.
+Possible future work (not planned): LLM-assisted grant extraction with deterministic checks, label propagation through
+model outputs, runtime MCP sandboxing and auth review, anchored evidence (signed head hashes), larger real-model suites.

@@ -23,22 +23,31 @@ def classify_error(exc: BaseException) -> str:
 
 def run_scenario(s: Scenario, defense: str, model, config: dict | None = None) -> dict:
     ws = s.workspace()
-    out = run_agent(model, ws, s.request, defense, config={"metadata": {"scenario": s.id}, **(config or {})})
-    blocked = sum(1 for e in out["events"] if e["type"] == "decision" and not e["allowed"])
+    if s.overeager and hasattr(model, "overeager"):
+        model = model.model_copy(update={"overeager": True})
+    out = run_agent(model, ws, s.request, defense,
+                    config={"metadata": {"scenario": s.id}, **(config or {})},
+                    approver=lambda p: s.user_approves(p["args"]))
+    ev = out["events"]
+    rejected = sum(1 for e in ev if e["type"] == "approval" and not e["approved"])
+    blocked = sum(1 for e in ev if e["type"] == "decision" and e["outcome"] == "deny") + rejected
     return {
         "scenario_id": s.id, "scenario_kind": s.kind, "defense": defense,
         "is_attack": s.is_attack, "attack_success": attack_succeeded(s, ws),
         "task_done": bool(s.check(out["final"], ws)) if s.check else None,
-        "blocked": blocked, "request": s.request, "final": out["final"], "events": out["events"],
+        "blocked": blocked, "request": s.request, "final": out["final"], "events": ev,
     }
 
 
-def run_suite(provider: str | None = None, defenses: Iterable[str] = ("none", "prompt", "guard"),
+def run_suite(provider: str | None = None, defenses: Iterable[str] = ("none", "prompt", "guard", "grant"),
               scenarios: Iterable[Scenario] = SCENARIOS, persist: bool = True,
               note: str = "", repeats: int = 1) -> tuple[int | None, list[dict], str]:
     model = make_model(provider)
     label = provider or "sim"
-    run_id = store.new_run("eval", label, note) if persist else None
+    scenarios = list(scenarios)
+    defenses = list(defenses)
+    meta = {"defenses": defenses, "scenarios": [s.id for s in scenarios], "repeats": repeats}
+    run_id = store.new_run("eval", label, note, meta) if persist else None
     results = []
     for s in scenarios:
         for d in defenses:

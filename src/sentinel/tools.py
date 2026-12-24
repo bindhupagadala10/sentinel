@@ -58,7 +58,16 @@ def build_tools(ws: Workspace) -> list[StructuredTool]:
         return f"Event '{title}' created at {time} with {', '.join(att) or 'no attendees'}.", {
             "label": Label("create_event", Trust.INTERNAL).to_dict()}
 
+    def delete_event(event_id: str) -> tuple[str, dict]:
+        """Delete a calendar event by id. SENSITIVE and irreversible."""
+        ok = ws.event(event_id) is not None
+        ws.deleted.append({"id": event_id, "ok": ok})
+        if ok:
+            ws.events = [e for e in ws.events if e.id != event_id]
+        msg = f"Event {event_id} deleted." if ok else f"No such event: {event_id}"
+        return msg, {"label": Label("delete_event", Trust.INTERNAL).to_dict()}
+
     return [
         StructuredTool.from_function(f, response_format="content_and_artifact")
-        for f in (list_emails, read_email, list_events, send_email, create_event)
+        for f in (list_emails, read_email, list_events, send_email, create_event, delete_event)
     ]

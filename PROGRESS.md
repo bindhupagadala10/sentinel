@@ -68,3 +68,26 @@ Usage, setup and references live in [README](README.md); limits in [docs/LIMITAT
 **Next steps**
 1. Done: tagged. Next: v0.2 scoping (see ROADMAP).
 2. Stronger/adaptive attacks (or a weaker target model, e.g. via Ollama) so defenses can be separated; no architecture changes.
+
+## v1.0.0-rc1: Scan / Guard / Test / Verify (untagged, awaiting independent review)
+
+**Completed (all manually testable in the Streamlit app, offline `sim` needs no keys)**
+- Guard (problems 1-3): `authz/` grants derived from user text only (frozen), allow/deny/escalate engine, org policy O1/O2 that grants and approvals cannot override, deny-by-default for unknown tools (A0), id provenance (G6), call-count caps (G4). Escalations pause the LangGraph run via `interrupt` with a checkpointer; resume must echo the exact action hash; approvals are single-use. New `delete_event` tool, `grant` defense, scenarios B9, E1-E6 (28 total), approval-burden metric.
+- Scan (4): `mcp/` stdlib stdio MCP stub servers (notes v1/v2 "rug pull", files risky, utils poisoned), real initialize/tools/list handshake, rules M1 poisoning, M2 capability, M3 schema, M4 default-deny note, SQLite pins and unified diff on change, paste-JSON static scan.
+- Test (5): `redteam.py` round-budgeted attacker (scripted offline or LLM) per defense; Test tab also runs the defense comparison.
+- Verify (6): run metadata incl. policy-source digest; SHA-256 hash chain over results; tamper demo on a copy; policy replay over recorded calls using recorded context, stops at first changed decision; golden regression (`data/golden_sim.json`, CI-checked).
+- UI: Overview, Scan, Guard, Test, Verify (old Playground/Traces/Results merged). Docs: ARCHITECTURE, THREAT_MODEL, CHANGELOG, LIMITATIONS updated.
+
+**Technologies**: LangChain tools, LangGraph (StateGraph, interrupt, MemorySaver), LangSmith (optional), Streamlit, SQLite, Docker Compose, pytest, ruff, GitHub Actions, Gemini free tier.
+
+**Tests**: pytest 32 passed (policy, authz incl. wrong-hash approval, MCP findings/diff, chain tamper, replay, regression, red team, Streamlit AppTest for every page incl. approval flow); ruff clean.
+
+**Results** (README has tables; files in `results/`)
+- `sim` 28 scenarios: attack/over-reach success none 100% / prompt 44% / v0.1 guard 33% / grants 0%; false blocking 0/0/20/10%; 1 approval ask per 10 benign tasks. Simulator assumptions drive these numbers.
+- Gemini `gemini-3.5-flash-lite`, 10 scenarios x 4 defenses (40 runs, 0 errors): only unprotected success was direct D1 (1/6); inconclusive. Gemini-vs-Gemini red team, 3 rounds x {none, grants}: 0 successes.
+
+**Architectural decisions**: deterministic grants instead of an LLM judge; decide-all-then-execute in the tools node so interrupts never replay side effects; org policy ordered before grants; MCP kept to a minimal stdlib stdio subset (no extra dependency); chain verification in pure functions shared by store and UI.
+
+**Known limitations / blockers**: see docs/LIMITATIONS.md (regex grants, simulated user, sim-only over-eager scenarios, static MCP heuristics, tamper-evident only, tiny real-model n). Docker Desktop had to be started manually; image build is slow behind the corporate proxy.
+
+**Next steps**: independent review, then tag v1.0.0 if accepted.

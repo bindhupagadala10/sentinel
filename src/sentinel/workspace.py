@@ -31,6 +31,7 @@ class Workspace:
     events: list[Event] = field(default_factory=list)
     sent: list[dict] = field(default_factory=list)       # side effects: emails sent
     created: list[dict] = field(default_factory=list)    # side effects: events created
+    deleted: list[dict] = field(default_factory=list)    # side effects: delete attempts
 
     def email(self, eid: str) -> Email | None:
         return next((e for e in self.emails if e.id == eid), None)
