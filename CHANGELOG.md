@@ -14,3 +14,6 @@
 Error classification, visible failures, hard scenarios, repeats.
 ## 0.1.0
 Prompt Injection Lab & Guard (experimental).
+
+## 1.0.0 fix
+- Release-blocking: `src/sentinel/data/golden_sim.json` was excluded by the `data/` ignore rule, so CI and fresh clones failed regression tests. Ignore rules are now root-anchored; tag v1.0.0 moved to the fixed commit.

@@ -1,4 +1,4 @@
-data/
+/data/
 .venv/
 .git/
 __pycache__/
